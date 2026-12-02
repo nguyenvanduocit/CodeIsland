@@ -1540,6 +1540,12 @@ Unsynced from post-v1.0.15: menu bar icon, MorphText animation, BlurFade transit
 - `nguyenvanduocit/CodeIsland` issue tracker: 0 open issues (confirmed via API)
 - **No new actionable items.** All open tasks (T-016 through T-132) remain as previously documented.
 
+**Scouted (December 2, 2026) — post-v1.0.41 activity:**
+- No new commits or releases since v1.0.41 (Oct 28); upstream HEAD remains `03c77e9` — upstream quiet for 35 days
+- vibeislandapp/vibe-island: `fc691d0` (Sep 2) remains the latest commit — upstream quiet for 91 days; nothing actionable
+- `nguyenvanduocit/CodeIsland` issue tracker: 3 open issues (#1 reference features, #2 Oct 3 scout T-100..T-107, #3 Oct 4 scout T-073 tailer update)
+- **No new actionable items.** All open tasks (T-016 through T-132) remain as previously documented.
+
 **Scouted (December 1, 2026) — post-v1.0.41 activity:**
 - No new commits or releases since v1.0.41 (Oct 28); upstream HEAD remains `03c77e9` — upstream quiet for 34 days
 - vibeislandapp/vibe-island: `fc691d0` (Sep 2) remains the latest commit — upstream quiet for 90 days; nothing actionable
