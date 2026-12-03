@@ -1,7 +1,113 @@
 # Kanban Board
-<!-- Updated: 2026-10-31 -->
+<!-- Updated: 2026-12-03 -->
 
 ## Backlog
+
+### T-140: Optional "Pixel Critter" mascot style for Clawd
+> Add a sprite-less pixel-art alternative mascot style so the app works without the PNG sprite sheet.
+- **priority**: medium
+- **effort**: S
+- **source**: wxtsky/CodeIsland commit `a2efb03` (v1.0.42, Dec 2026)
+#### Criteria
+- [ ] Port `PixelCritterView.swift` (~238 lines): pixel-art procedural character (no PNG required) for Clawd and Dex
+- [ ] `Settings.swift`: add `mascotStyle` enum with `.sprite` (default) and `.pixelCritter` options
+- [ ] Session card / mascot view: switch between `SpriteMascotView` (existing) and `PixelCritterView` based on setting
+- [ ] `AppearanceSettingsView.swift`: mascot style picker
+- [ ] `swift build && swift test` passes
+
+### T-139: Theme picker with 7 dark palettes
+> Add a theme picker (Obsidian/Nord/Catppuccin Mocha/Everforest/One Dark/Dracula/Solarized Dark) for the notch panel UI.
+- **priority**: medium
+- **effort**: L
+- **source**: wxtsky/CodeIsland commit `77970d7` (v1.0.42, Dec 2026)
+#### Criteria
+- [ ] Port `Palette.swift` (~176 lines): `Palette` struct with 7 built-in themes; `PaletteKey` environment key
+- [ ] `NotchPanelView.swift` and all child views: read colors from palette env key instead of hardcoded values
+- [ ] `AppearanceSettingsView.swift`: theme picker showing palette name + swatch preview
+- [ ] `Settings.swift`: add `selectedTheme` String key (default `"obsidian"`)
+- [ ] One `PaletteTests.swift` file verifying all 7 themes load without nil colors
+- [ ] `swift build && swift test` passes
+
+### T-138: Session dots in the collapsed bar
+> Show one colored dot per session in the collapsed island bar (filled for active/needs-you, grey ring for idle); configurable toggle, default off.
+- **priority**: low
+- **effort**: S
+- **source**: wxtsky/CodeIsland commits `87df73a` + `2dce777` + 2 follow-ups (v1.0.42, Dec 2026)
+#### Criteria
+- [ ] `Settings.swift`: add `showSessionDots` Bool key (default `false`)
+- [ ] Collapsed right wing: render one dot per session in list order using status color; filled = working/needs-you; grey ring = idle; stopped = grey ring (not coral)
+- [ ] Dot count must include overflow sessions the list clips (`2dce777`)
+- [ ] Tooltip on each dot shows session name + status
+- [ ] `AppearanceSettingsView.swift` or compact bar settings: "Session Dots" toggle
+- [ ] `swift build && swift test` passes
+
+### T-137: Panel content retained across hover cycles (perf + scroll fix)
+> Keep session list view graph alive across hover open/close cycles; also clamp panel height so session lists taller than the screen can scroll.
+- **priority**: medium
+- **effort**: M
+- **source**: wxtsky/CodeIsland commits `63de442` + 10 follow-ups + `a4d8b55` + `bdfc271` + `3f28f73` + `8a0b382` (v1.0.42, Dec 2026)
+#### Criteria
+- [ ] Port `CollapsiblePanelContent.swift` (~154 lines): `PanelContentVisibility` observable; session list view stays alive in memory between hover open/close; only height animates on open
+- [ ] `panelSize(for:)` in `PanelWindowController.swift`: clamp desired height to `min(desiredH, screen.visibleFrame.height - notchBar - divider - banner - footer)` so the list scrolls rather than exceeding the screen
+- [ ] Session list scroll area likewise capped by the clamped height
+- [ ] Session card header text must not overflow panel width (`bdfc271`)
+- [ ] Compact density rows with no content yet span the full list width (`3f28f73`)
+- [ ] Add `.equatable()` / equatability improvements on session cards to prevent unnecessary diff computations (`8a0b382`)
+- [ ] New test pins the reopen size (panel opens at the same size it was last shown)
+- [ ] `swift build && swift test` passes
+
+### T-136: Permission-only mode (island opens only for decisions)
+> Add a "Permission-only mode" setting so the island stays hidden except when approval or question input is needed.
+- **priority**: medium
+- **effort**: M
+- **source**: wxtsky/CodeIsland commit `c4ff514` + 4 follow-ups (v1.0.42, Dec 2026)
+#### Criteria
+- [ ] `Settings.swift`: add `permissionOnlyMode` Bool key (default `false`)
+- [ ] `AppDelegate.swift`: when enabled, skip launch-time panel expand
+- [ ] `AppState.swift`: when enabled, skip completion card auto-expand and glance dot
+- [ ] Smart Suppress: never hides an approval/question card when permission-only mode is on
+- [ ] `BehaviorSettingsView.swift`: "Permission-Only Mode" toggle; when on, `autoExpandOnCompletion` shows "Do nothing" label
+- [ ] Diagnostics export records the setting
+- [ ] `swift build && swift test` passes
+
+### T-135: Island no longer steals keyboard focus on click
+> Fix: clicking Allow/Deny/options in the island should not steal keyboard focus from the user's terminal.
+- **priority**: high
+- **effort**: S
+- **source**: wxtsky/CodeIsland commit `835afd5` + 4 follow-ups (v1.0.42, Dec 2026)
+#### Criteria
+- [ ] Port `PanelKeyboard.take()` / `NotchCardFocusPolicy` types: island becomes key window only when clicking into an editable text field (question answer input)
+- [ ] Island window must never become `mainWindow`
+- [ ] Clicking Allow/Deny/option buttons returns keyboard focus to the previously frontmost app after the action completes
+- [ ] "Other" option (free-text) focuses the text field, then hands keyboard back on submit
+- [ ] Esc cancels remove-idle banner without routing focus through the island
+- [ ] Regression test: clicking Allow on an approval card does not change `NSApp.keyWindow` to the island
+- [ ] `swift build && swift test` passes
+
+### T-134: Subagent's failed turn no longer marks its session finished
+> Fix: `StopFailure` from a subagent incorrectly puts the parent session into idle; scope terminal-state transitions to the session's own agent.
+- **priority**: high
+- **effort**: XS
+- **source**: wxtsky/CodeIsland commit `303775d` (v1.0.42, Dec 2026)
+#### Criteria
+- [ ] `SessionSnapshot.swift` or reducer: `endedOwnTurn = normalizedEventName == "Stop" && event.agentId == nil`; only the session's own Stop (no agent_id) ends its own turn
+- [ ] Parent session card stays in `.working` / in-progress state while sub-agents are still running
+- [ ] 97-line test: parent session remains active after `StopFailure` with subagent's `agent_id`
+- [ ] `swift build && swift test` passes
+
+### T-133: Fix crash on macOS 27 — replace NSFont.monospacedSystemFont at card-draw time
+> Critical: `NSFont.monospacedSystemFont(ofSize:weight:)` returns nil on macOS 27; app crashes during session card or reply render. Replace with SwiftUI geometry-based metrics.
+- **priority**: high
+- **effort**: M
+- **source**: wxtsky/CodeIsland commit `36b4674` (v1.0.42, Dec 2026)
+#### Criteria
+- [ ] Port `LabelLayouts.swift` (new): `HuggingTextLayout` and `ColumnLayout` using SwiftUI `GeometryReader` / `alignmentGuide` instead of AppKit font metrics
+- [ ] Port `MonospacedTextMetrics.swift` (new): SF Mono fixed metrics (advance-width ratio 1266/2048 em); no AppKit calls at card-draw time
+- [ ] Remove all calls to `NSFont.monospacedSystemFont(ofSize:weight:)` from session cards, compact bar, and `MarkdownReplyView`
+- [ ] `MarkdownReplyView`: fix nil-font → 1pt layout area bug (also in `36b4674`)
+- [ ] Add test/lint rule that bans `monospacedSystemFont`, `size(withAttributes:)`, and `boundingRect(with:)` from app sources
+- [ ] App does not crash on macOS 27 when rendering session cards or completion replies
+- [ ] `swift build && swift test` passes
 
 ### T-108: Separate "auto-expand on question" toggle
 > Add dedicated `autoExpandOnQuestion` setting separate from `autoExpandOnPermission`, with a bell badge click target in collapsed bar when off.
