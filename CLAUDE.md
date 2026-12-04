@@ -1540,6 +1540,15 @@ Unsynced from post-v1.0.15: menu bar icon, MorphText animation, BlurFade transit
 - `nguyenvanduocit/CodeIsland` issue tracker: 0 open issues (confirmed via API)
 - **No new actionable items.** All open tasks (T-016 through T-132) remain as previously documented.
 
+**Scouted (December 4, 2026) — v1.0.43 activity:**
+- v1.0.43 released 2026-12-03 — large batch of ~50 commits; all Codex/Cline/Copilot/Grok/Kimi/AiWork/Hermes/TRAE CLI/Kiro/non-Claude CLIs; nothing actionable for our Claude Code-only fork
+- `2258fd1 perf(sessions): a burst of hooks starts one process scan per card` — `processScansInFlight: Set<String>` guard in `AppState.swift` prevents redundant process scans during hook bursts; however the full code path is wrapped in Codex daemon-specific logic (`fromCodexDaemon`, `findCodexThreadClients`); Claude Code sessions always have a valid bridge PID so this path is not hit regularly in our fork; skip
+- `5622366 fix(native-app): an app mapped since 1.0.42 thinks as long as a CLI` — fixes 30s idle timeout for newly added non-Claude desktop app bundle IDs (Kimi Code Desktop, Qwen Code Desktop, ZCode, OpenClaw, etc.); Claude Desktop is not in the newly-added set; skip
+- All other commits: Codex TUI/daemon fixes, Cline jump, Copilot FIFO/AWS fix, Grok Build 2.0 fix, Kimi Code nodenv fix, Kiro V3, TRAE CLI server fix, WorkBuddy, StepCode, Qoder, Hermes, docs/changelog — skip (non-Claude CLIs)
+- vibeislandapp/vibe-island: `fc691d0` (Sep 2) remains the latest code commit — upstream quiet for 94 days; nothing actionable
+- ⚠️ GitHub Issues are **disabled** in `nguyenvanduocit/CodeIsland` (API returns 410) — all tracking via kanban board only
+- **No new actionable items.** All open tasks (T-016 through T-140) remain as previously documented.
+
 **Scouted (December 3, 2026) — v1.0.42 activity:**
 - v1.0.42 released 2026-12-02 — large batch of ~40 commits
 - **`36b4674`**: "fix(panel): the island no longer aborts sizing a branch or project label" — critical crash on macOS 27: `NSFont.monospacedSystemFont(ofSize:weight:)` returns nil when last reference released; app called it on every card draw; crash thrown by Core Text ("attempt to insert nil object"). Fix: new `LabelLayouts.swift` (HuggingTextLayout/ColumnLayout using SwiftUI geometry) + `MonospacedTextMetrics.swift` (SF Mono fixed metrics 1266/2048 em); no AppKit font calls at card-draw time anymore; `MarkdownReplyView` reply line height also fixed (nil font → 1pt area). Test bans `monospacedSystemFont`/`size(withAttributes:)`/`boundingRect(with:)` from app sources → **T-133** (new, high priority, M)
