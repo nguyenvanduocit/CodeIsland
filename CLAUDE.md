@@ -1592,6 +1592,12 @@ Unsynced from post-v1.0.15: menu bar icon, MorphText animation, BlurFade transit
 - `nguyenvanduocit/CodeIsland` issue tracker: 0 open issues
 - **No new actionable items.** All open tasks (T-016 through T-132) remain as previously documented.
 
+**Scouted (December 5, 2026) — post-v1.0.43 activity:**
+- No new commits or releases since v1.0.43 (Dec 3); upstream HEAD remains `2ae9c7e` — upstream quiet for 2 days
+- vibeislandapp/vibe-island: `1ade0ed` (Nov 30) — "docs: sync README and bug template with 1.0.57" — docs-only (README + issue template for 31-agent list); no code changes; nothing actionable
+- `nguyenvanduocit/CodeIsland` issue tracker: 3 open issues (prior scout tracking issues #1–#3)
+- **No new actionable items.** All open tasks (T-016 through T-140) remain as previously documented.
+
 **Scouted (November 1, 2026) — post-v1.0.41 activity:**
 - No new commits or releases since v1.0.41 (Oct 28); upstream HEAD remains `03c77e9` — upstream quiet for 4 days
 - wxtsky/CodeIsland new issues/PRs since Oct 28:
