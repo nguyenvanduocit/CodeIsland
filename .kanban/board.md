@@ -1,7 +1,21 @@
 # Kanban Board
-<!-- Updated: 2026-12-03 -->
+<!-- Updated: 2026-12-14 -->
 
 ## Backlog
+
+### T-141: Configurable auto-hide policy — idle sessions can keep island up
+> New `IslandAutoHidePolicy` Core type lets users choose whether the island hides when no agent is working (`.whenNoAgentWorking`, default) or only when no session remains (`.whenNoSessionLeft`). Prevents the island from disappearing between agent runs when users want persistent session visibility.
+- **priority**: medium
+- **effort**: S
+- **source**: wxtsky/CodeIsland commit `ee09c13` (Dec 12, 2026)
+#### Criteria
+- [ ] Add `Sources/CodeIslandCore/IslandAutoHidePolicy.swift` — `IslandAutoHidePolicy` struct with `IslandAutoHideRule` enum (`.whenNoAgentWorking` / `.whenNoSessionLeft`); `Codable` + `Sendable`
+- [ ] `Sources/CodeIslandCore/SessionSnapshot.swift`: add `idleSince: Date?` field — set when session transitions to `.idle`; cleared on first `PreToolUse`; persisted via `PersistedSession`
+- [ ] `Sources/CodeIsland/PanelWindowController.swift`: add idle deadline timer — when policy is `.whenNoAgentWorking`, the timer fires after all sessions reach `.idle` and triggers panel hide; when policy is `.whenNoSessionLeft`, only collapse when session list is empty
+- [ ] `Sources/CodeIsland/Settings.swift`: add `islandAutoHideRule` key (String, default `"whenNoAgentWorking"`)
+- [ ] `Sources/CodeIsland/SettingsView/BehaviorSettingsView.swift`: picker for auto-hide rule with descriptive labels; show sub-option (delay slider?) only when relevant
+- [ ] Verify: (a) with `.whenNoAgentWorking` — island hides automatically when all sessions go idle; (b) with `.whenNoSessionLeft` — island stays up showing idle sessions until they are manually removed
+- [ ] `swift build && swift test` passes
 
 ### T-140: Optional "Pixel Critter" mascot style for Clawd
 > Add a sprite-less pixel-art alternative mascot style so the app works without the PNG sprite sheet.
@@ -53,6 +67,8 @@
 - [ ] Session card header text must not overflow panel width (`bdfc271`)
 - [ ] Compact density rows with no content yet span the full list width (`3f28f73`)
 - [ ] Add `.equatable()` / equatability improvements on session cards to prevent unnecessary diff computations (`8a0b382`)
+- [ ] **Port `a249d80` (Dec 3, 2026) — per-card isolated redraws**: new `SessionRows.swift` with per-session-keyed row views; header layout measured only when session content changes (not on every panel frame); 10fps clock during list scroll; prevents one session's update triggering a full session-list redraw
+- [ ] **Port `7cc847f` (Dec 3, 2026) — parking offset fix**: retained `CollapsiblePanelContent` was flying in from a stale parking offset on reopen; fix: clear parking offset on close so the view opens at top-of-window rather than animating from a stale position
 - [ ] New test pins the reopen size (panel opens at the same size it was last shown)
 - [ ] `swift build && swift test` passes
 
@@ -488,9 +504,9 @@
 - **effort**: S
 - **source**: wxtsky/CodeIsland PR #323 MERGED as `00582ff` (v1.0.33, Sep 1, 2026); follow-up `c7d72fb` (v1.0.33) fixes Herdr chip vs terminal-name conflict
 #### Criteria
-- [ ] Capture `HERDR_PANE_ID`, `HERDR_SOCKET_PATH`, `HERDR_BIN_PATH` env vars in `CodeIslandBridge/main.swift` (alongside existing `ZELLIJ_PANE_ID`/`WEZTERM_PANE`)
-- [ ] Add `herdrPaneId`, `herdrSocketPath`, `herdrBinaryPath` fields to `SessionSnapshot` + `SessionPersistence.PersistedSession`
-- [ ] Add `hasHerdrRoute: Bool` computed property — requires both non-empty `herdrPaneId` and `herdrSocketPath` starting with `/`; incomplete pair counts as no route
+- [ ] Capture `HERDR_PANE_ID`, `HERDR_SOCKET_PATH`, `HERDR_BIN_PATH`, **and `HC_TERMINAL_ID`** env vars in `CodeIslandBridge/main.swift` (alongside existing `ZELLIJ_PANE_ID`/`WEZTERM_PANE`); `HC_TERMINAL_ID` is set when Claude Code runs inside the Herdr desktop app (`f67c62d`, Dec 12, 2026)
+- [ ] Add `herdrPaneId`, `herdrSocketPath`, `herdrBinaryPath`, **and `herdrTerminalId`** fields to `SessionSnapshot` + `SessionPersistence.PersistedSession`; `herdrTerminalId` from `HC_TERMINAL_ID` identifies the Herdr desktop app window
+- [ ] Add `hasHerdrRoute: Bool` computed property — requires both non-empty `herdrPaneId` and `herdrSocketPath` starting with `/`; incomplete pair counts as no route; also detect Herdr desktop app via `herdrTerminalId` non-empty OR running app bundle ID `herdr-core` (`f67c62d`)
 - [ ] Add new `Sources/CodeIsland/HerdrController.swift` — `shouldRoute(_:)`, `identity(from:)`, `focus(_:)` backed by `herdr agent focus <paneId>` via `HERDR_SOCKET_PATH`; `agent get` for jump validation; fallback calls `activate(allowHerdr: false)` on focus failure
 - [ ] In `TerminalActivator.activate()`: call `activateHerdrIfAvailable()` first (returns true → return); add `herdrHostBundleId(for:)` to raise the host terminal after Herdr focus succeeds
 - [ ] `TerminalVisibilityDetector`: route through `HerdrController.shouldRoute` rather than `identity(from:)` to prevent zellij-inside-herdr disagreement
@@ -579,11 +595,12 @@
 > Anthropic's native macOS Claude Code Desktop app shares `~/.claude/settings.json` with the CLI and fires the same hooks (PreToolUse, PostToolUse, AskUserQuestion, PermissionRequest). Users running Claude Code from the desktop app get no visibility in CodeIsland today — sessions are unrecognized. Upstream fix: `4fbd0f9` (Jul 5, 2026).
 - **priority**: high
 - **effort**: S
-- **source**: wxtsky/CodeIsland commit `4fbd0f9` (Jul 5, 2026) — closes upstream issue #211; **also** `03844f9` (v1.0.36, exact session jump via `CLAUDE_CODE_HOST_SESSION_ID` + `claude://code/continue?session=<id>`) — port alongside main commit
+- **source**: wxtsky/CodeIsland commit `4fbd0f9` (Jul 5, 2026) — closes upstream issue #211; **also** `03844f9` (v1.0.36, exact session jump via `CLAUDE_CODE_HOST_SESSION_ID`) + `2196be7` (Dec 11, 2026, URL scheme fix) — port alongside main commit
 #### Criteria
 - [ ] `Sources/CodeIslandCore/SessionSnapshot.swift`: add `"com.anthropic.claudefordesktop": "Claude"` to bundle ID → source name mapping; desktop sessions receive the "Claude" host tag and exemption from terminal-orphan cleanup (no terminal parent PID to check)
 - [ ] `Sources/CodeIsland/AppState.swift`: recognize Claude Code Desktop in native-app mode detection — check if session cwd paths contain `/claude.app/contents/` or similar app-container prefix; apply native-app lifecycle rules (no terminal process monitoring, no PID-based orphan cleanup)
 - [ ] `Sources/CodeIsland/TerminalActivator.swift`: register bundle ID `com.anthropic.claudefordesktop` with display name `"Claude"` for session card labeling; **exclude** from click-to-jump fallback mapping — desktop sessions have no terminal window to jump to; attempting activation would steal focus from terminal CLI sessions
+- [ ] `ClaudeDesktopCodeSession.swift`: use URL scheme `claude://claude.ai/epitaxy/<id>` (**not** `claude://code/continue?session=<id>` — the old scheme broke in Claude Desktop 18.19841; fix is `2196be7`, Dec 11, 2026)
 - [ ] Verify: running Claude Code from the Desktop app produces a session card with the Claude icon; approval/question prompts appear and respond correctly; clicking the session card does nothing (or shows a "no terminal to jump to" hint) rather than stealing focus
 - [ ] Port `ClaudeDesktopSupportTests.swift` coverage: native app mode detection, activation conflict prevention (bundle ID in exclusion list)
 - [ ] `swift build && swift test` passes
@@ -634,6 +651,7 @@
 - [ ] Add `hoverPrehover` animation constant to animation constants file (0.21 s duration)
 - [ ] Sync phase when surface changes externally (e.g. panel hidden by another event while prehovered)
 - [ ] Width-scale slider: change from `step: 10` to `step: 1` in `SettingsView.swift` (1% increments) — implement alongside T-021 which also touches the width slider
+- [ ] **Port `e0c045b` (Dec 11, 2026) — 5-line fix**: the prehover phase change inside `withAnimation` must use the same transaction as the outer hover animation so the panel doesn't step inward visually before reversing; without this the initial prehover expansion looks like a stutter
 - [ ] Port upstream unit tests covering: quick pass-through (no expand), dwell > 0.5 s (expands), width-scale bounds
 - [ ] `swift build && swift test` passes
 
@@ -1142,6 +1160,7 @@
 - [ ] `HookServer.swift` adds `eventMatchesExcludedCwd()` helper; call in `processRequest()` before any session state mutation; silently drop matching events
 - [ ] Settings → Behavior page adds "Ignore Hooks From Paths" section with a monospaced text field and placeholder examples (e.g. `.claude/plugins/claude-mem`)
 - [ ] Skip L10n additions (we don't ship L10n)
+- [ ] **Also apply blocklist to `SessionDiscoveryService.discoverSessions()` and `SessionPersistence.loadSessions()`** so sessions discovered at startup and sessions restored from disk are also filtered — not just live hook events (`96245c1`, Dec 12, 2026)
 - [ ] `swift build && swift test` passes
 
 ### T-056: Fix panel invisible / jumping on external monitors in dual-screen setup

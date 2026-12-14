@@ -1604,6 +1604,26 @@ Unsynced from post-v1.0.15: menu bar icon, MorphText animation, BlurFade transit
 - `nguyenvanduocit/CodeIsland` issue tracker: not checked (GitHub API scoped to our repo; no issues reported)
 - **No new actionable items.** All open tasks (T-016 through T-140) remain as previously documented.
 
+**Scouted (December 14, 2026) — post-v1.0.43 activity:**
+- No new release tag since v1.0.43 (Dec 3); 6 new commits on `upstream/main` since `2ae9c7e`
+- **`2196be7`** (Dec 11): "fix(jump): open Claude Desktop sessions with the epitaxy link (#430)" — Claude Desktop 18.19841 broke the old `claude://code/continue?session=<id>` URL scheme; new URL is `claude://claude.ai/epitaxy/<id>`; 1-line fix in `ClaudeDesktopCodeSession.swift` → **T-070 criteria updated** (URL scheme must use new `epitaxy` path)
+- **`e0c045b`** (Dec 11): "fix(panel): island no longer steps inward as hover delay opens it (#441)" — 5-line fix: prehover phase change wrapped in same `withAnimation` transaction as outer hover so panel doesn't step inward before reversing → **T-061 criteria updated** (must port alongside prehover state machine)
+- **`512c465`** (Dec 11): "perf(discovery): read each process's path and arguments once per scan (#440)" — new `ProcessTable` memoises `proc_pidpath()` + `proc_pidinfo(PROC_PIDTBSDINFO)` calls; reduces per-scan syscall count from O(n×hooks) to O(n); high value for systems with many processes; complex adaptation needed (our `ProcessScanner.swift` uses a different call pattern) → **T-141-perf** (not a new task; integrate into future ProcessScanner work if needed; skip for now)
+- **`ee09c13`** (Dec 12): "feat(behavior): let idle sessions keep the island up under auto-hide (#433)" — new `IslandAutoHidePolicy` Core type + `IslandAutoHideRule` enum (`.whenNoAgentWorking` / `.whenNoSessionLeft`); `SessionSnapshot.idleSince`; idle deadline timer in `PanelWindowController`; settings toggle → **T-141** (new, medium priority, S)
+- **`96245c1`** (Dec 12): "Apply working-directory exclusions to discovered and restored sessions (#434)" — cwd blocklist (T-047) now also filters `SessionDiscoveryService.discoverSessions()` and `SessionPersistence.loadSessions()` paths, not just live hook events → **T-047 criteria updated**
+- **`f67c62d`** (Dec 12): "feat(jump): support Herdr desktop (herdr-core / HC_TERMINAL_ID) pane focus" — new `HC_TERMINAL_ID` env var captured by bridge; `herdr-core` bundle ID detection for Herdr's desktop app variant (distinct from CLI-based Herdr); `hasHerdrRoute` updated to also detect via `herdrTerminalId` non-empty → **T-086 criteria updated**
+- `c5b5614` (Dec 11): "feat(companion): add Doubao mascot and bridge protocol" — Doubao is a non-Claude CLI; skip
+- `98b4291` (Dec 11): "fix(companion): stabilise buddy heartbeat, harden against race conditions" — ESP32/BLE hardware companion; skip
+- `e1dc3e7` (Dec 11): "fix(antigravity): route Google Antigravity and Gemini CLI jumps via epitaxy" — Google Antigravity non-Claude CLI; skip
+- `1dc2a8a` (Dec 11): "fix(opencode): updated session field names and query format for 0.1.185" — OpenCode-specific; skip
+- **⚠️ Missed from December 2–3 scouts** — two commits from the v1.0.42/v1.0.43 batch not captured in prior entries:
+  - **`a249d80`** (Dec 3, v1.0.43): "perf(panel): one session's update redraws only its own card" — new `SessionRows.swift` (1492-line PR); per-session-keyed row views; header measured only on content change; 10fps clock during scroll; prevents full session-list redraw on any single session's update → **T-137 criteria updated**
+  - **`7cc847f`** (Dec 3, v1.0.43): "fix(panel): reopened session list no longer flies in from parking spot" — follow-up for `CollapsiblePanelContent`; clears stale parking offset on close → **T-137 criteria updated**
+- vibeislandapp/vibe-island: `1ade0ed` (Nov 30) remains the latest commit — docs-only; nothing actionable
+- ⚠️ GitHub Issues are **disabled** in `nguyenvanduocit/CodeIsland` (API returns 410) — all tracking via kanban board only
+- **One new task added (T-141). T-047, T-061, T-070, T-086, T-137 criteria updated.**
+
+
 **Scouted (November 1, 2026) — post-v1.0.41 activity:**
 - No new commits or releases since v1.0.41 (Oct 28); upstream HEAD remains `03c77e9` — upstream quiet for 4 days
 - wxtsky/CodeIsland new issues/PRs since Oct 28:
