@@ -1623,6 +1623,12 @@ Unsynced from post-v1.0.15: menu bar icon, MorphText animation, BlurFade transit
 - ⚠️ GitHub Issues are **disabled** in `nguyenvanduocit/CodeIsland` (API returns 410) — all tracking via kanban board only
 - **One new task added (T-141). T-047, T-061, T-070, T-086, T-137 criteria updated.**
 
+**Scouted (December 15, 2026) — post-v1.0.43 activity:**
+- No new commits or releases since v1.0.43 (Dec 3); latest upstream commit remains `cf5b429` (Dec 12) — upstream quiet for 3 days
+- vibeislandapp/vibe-island: `1ade0ed` (Nov 30) remains the latest commit — upstream quiet for 15 days; nothing actionable
+- `nguyenvanduocit/CodeIsland` issue tracker: 3 open issues (#1–#3, prior scout tracking items)
+- **No new actionable items.** All open tasks (T-016 through T-141) remain as previously documented.
+
 
 **Scouted (November 1, 2026) — post-v1.0.41 activity:**
 - No new commits or releases since v1.0.41 (Oct 28); upstream HEAD remains `03c77e9` — upstream quiet for 4 days
